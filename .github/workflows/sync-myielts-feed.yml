@@ -15,37 +15,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install gdown
+        run: pip install --quiet gdown
+
       - name: Fetch latest MyIELTS-feed.xml from ELTS Drive folder
         run: |
           python3 - << 'EOF'
-          import re, urllib.request, xml.etree.ElementTree as ET
+          import os, xml.etree.ElementTree as ET
+          import gdown
 
-          folder_url = "https://drive.google.com/drive/folders/1fS0VQRqJTnlIzVWh6sUeHQqYEXWMMqmM"
-          req = urllib.request.Request(folder_url, headers={"User-Agent": "Mozilla/5.0"})
-          html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="ignore")
+          folder_id = "1fS0VQRqJTnlIzVWh6sUeHQqYEXWMMqmM"
+          files = gdown.download_folder(id=folder_id, skip_download=True, quiet=True, remaining_ok=True)
+          if not files:
+              raise SystemExit("無法讀取 ELTS 資料夾清單，請確認資料夾已設為知道連結即可檢視")
 
-          # 找出 ELTS 資料夾中最新的 MyIELTS-feed.xml 檔案 ID
-          matches = re.findall(r'([A-Za-z0-9_-]{25,45})[^"]{0,200}MyIELTS-feed\.xml|MyIELTS-feed\.xml[^"]{0,200}([A-Za-z0-9_-]{25,45})', html)
-          ids = [m[0] or m[1] for m in matches if (m[0] or m[1])]
-          if not ids:
-              raise SystemExit("找不到 MyIELTS-feed.xml，請確認 ELTS 資料夾權限")
+          targets = [f for f in files if os.path.basename(f.path) == "MyIELTS-feed.xml"]
+          if not targets:
+              raise SystemExit("ELTS 資料夾中找不到 MyIELTS-feed.xml")
 
-          # 取最後一個或驗證每個候選 ID 是否為合法 RSS XML
-          valid_xml = None
-          for fid in reversed(ids):
-              dl_url = f"https://drive.usercontent.google.com/download?id={fid}&export=download"
-              data = urllib.request.urlopen(dl_url, timeout=30).read().decode("utf-8", errors="ignore")
-              if "<rss" in data and "<channel>" in data:
-                  ET.fromstring(data)
-                  valid_xml = data
-                  break
+          # 取最新的 MyIELTS-feed.xml 下載並驗證 XML 格式
+          target_id = targets[-1].id
+          gdown.download(id=target_id, output="MyIELTS-feed.xml.tmp", quiet=False)
 
-          if not valid_xml:
-              raise SystemExit("下載內容不是有效的 RSS XML")
+          with open("MyIELTS-feed.xml.tmp", "r", encoding="utf-8") as f:
+              data = f.read()
+          ET.fromstring(data)
 
-          with open("MyIELTS-feed.xml", "w", encoding="utf-8") as f:
-              f.write(valid_xml)
-          print("Successfully synced MyIELTS-feed.xml")
+          os.replace("MyIELTS-feed.xml.tmp", "MyIELTS-feed.xml")
+          print(f"Successfully synced MyIELTS-feed.xml (id={target_id})")
           EOF
 
       - name: Commit and push if updated
