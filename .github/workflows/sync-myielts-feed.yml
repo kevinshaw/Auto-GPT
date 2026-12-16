@@ -1,58 +1,40 @@
-name: Sync MyIELTS RSS Feed
-
-on:
-  schedule:
-    - cron: '0 10 * * *' # 每天台灣時間 18:00 自動執行
-  workflow_dispatch:     # 支援手動立即觸發測試
-
-permissions:
-  contents: write
-
-jobs:
-  sync-feed:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install gdown
-        run: pip install --quiet gdown
-
-      - name: Fetch latest MyIELTS-feed.xml from ELTS Drive folder
+- name: Fetch latest MyIELTS-feed.xml from ELTS Drive folder
         run: |
           python3 - << 'EOF'
-          import os, xml.etree.ElementTree as ET
+          import os, email.utils, xml.etree.ElementTree as ET
           import gdown
 
           folder_id = "1fS0VQRqJTnlIzVWh6sUeHQqYEXWMMqmM"
           files = gdown.download_folder(id=folder_id, skip_download=True, quiet=True)
           if not files:
-              raise SystemExit("無法讀取 ELTS 資料夾清單，請確認資料夾已設為知道連結即可檢視")
+              raise SystemExit("無法讀取 ELTS 資料夾清單")
 
           targets = [f for f in files if os.path.basename(f.path) == "MyIELTS-feed.xml"]
           if not targets:
               raise SystemExit("ELTS 資料夾中找不到 MyIELTS-feed.xml")
 
-          # 取最新的 MyIELTS-feed.xml 下載並驗證 XML 格式
-          target_id = targets[-1].id
-          gdown.download(id=target_id, output="MyIELTS-feed.xml.tmp", quiet=False)
+          best_xml = None
+          best_score = None
 
-          with open("MyIELTS-feed.xml.tmp", "r", encoding="utf-8") as f:
-              data = f.read()
-          ET.fromstring(data)
+          for idx, t in enumerate(targets):
+              tmp = f"feed_{idx}.xml.tmp"
+              gdown.download(id=t.id, output=tmp, quiet=True)
+              with open(tmp, "r", encoding="utf-8") as f:
+                  data = f.read()
+              os.remove(tmp)
+              root = ET.fromstring(data)
+              items = root.findall("./channel/item")
+              dates = [
+                  email.utils.parsedate_to_datetime(el.text.strip()).timestamp()
+                  for item in items
+                  if (el := item.find("pubDate")) is not None and el.text
+              ]
+              score = (len(items), max(dates) if dates else 0.0)
+              if best_score is None or score > best_score:
+                  best_score = score
+                  best_xml = data
 
-          os.replace("MyIELTS-feed.xml.tmp", "MyIELTS-feed.xml")
-          print(f"Successfully synced MyIELTS-feed.xml (id={target_id})")
+          with open("MyIELTS-feed.xml", "w", encoding="utf-8") as f:
+              f.write(best_xml)
+          print(f"Synced newest MyIELTS-feed.xml (items={best_score[0]})")
           EOF
-
-      - name: Commit and push if updated
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add MyIELTS-feed.xml
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: update MyIELTS-feed.xml"
-            git push
-          else
-            echo "No changes to MyIELTS-feed.xml"
-          fi
