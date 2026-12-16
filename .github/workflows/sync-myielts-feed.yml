@@ -1,4 +1,23 @@
-- name: Fetch latest MyIELTS-feed.xml from ELTS Drive folder
+name: Sync MyIELTS RSS Feed
+
+on:
+  schedule:
+    - cron: '0 10 * * *' # 每天台灣時間 18:00 自動執行
+  workflow_dispatch:     # 支援手動立即觸發測試
+
+permissions:
+  contents: write
+
+jobs:
+  sync-feed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install gdown
+        run: pip install --quiet gdown- 
+      - name: Fetch latest MyIELTS-feed.xml from ELTS Drive folder
         run: |
           python3 - << 'EOF'
           import os, email.utils, xml.etree.ElementTree as ET
