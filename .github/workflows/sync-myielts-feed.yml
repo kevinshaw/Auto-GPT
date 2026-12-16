@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install gdown
-        run: pip install --quiet gdown- 
+        run: pip install --quiet gdown
       - name: Fetch latest MyIELTS-feed.xml from ELTS Drive folder
         run: |
           python3 - << 'EOF'
