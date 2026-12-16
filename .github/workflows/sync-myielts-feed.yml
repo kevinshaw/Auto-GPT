@@ -25,7 +25,7 @@ jobs:
           import gdown
 
           folder_id = "1fS0VQRqJTnlIzVWh6sUeHQqYEXWMMqmM"
-          files = gdown.download_folder(id=folder_id, skip_download=True, quiet=True, remaining_ok=True)
+          files = gdown.download_folder(id=folder_id, skip_download=True, quiet=True)
           if not files:
               raise SystemExit("無法讀取 ELTS 資料夾清單，請確認資料夾已設為知道連結即可檢視")
 
