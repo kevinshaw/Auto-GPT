@@ -56,4 +56,15 @@ jobs:
           with open("MyIELTS-feed.xml", "w", encoding="utf-8") as f:
               f.write(best_xml)
           print(f"Synced newest MyIELTS-feed.xml (items={best_score[0]})")
-          EOF
+          EOF  
+      - name: Commit and push if updated
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add MyIELTS-feed.xml
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update MyIELTS-feed.xml"
+            git push
+          else
+            echo "No changes to MyIELTS-feed.xml"
+          fi
