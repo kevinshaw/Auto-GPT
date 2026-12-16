@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtd/podcast-1.0.dtd">
+  <channel>
+    <title>MyIELTS 每日練習</title>
+    <link>https://drive.google.com/drive/folders/1fS0VQRqJTnlIzVWh6sUeHQqYEXWMMqmM</link>
+    <description>從 My IELTS 筆記本每日產出的 IELTS Academic 聽力講座與閱讀文章英文朗讀音檔，適合通勤練聽力。</description>
+    <language>zh-tw</language>
+    <itunes:author>Kevin</itunes:author>
+    <itunes:summary>從 My IELTS 筆記本每日產出的 IELTS Academic 聽力講座與閱讀文章英文朗讀音檔，適合通勤練聽力。</itunes:summary>
+    <itunes:type>episodic</itunes:type>
+    <itunes:complete>no</itunes:complete>
+    <itunes:explicit>no</itunes:explicit>
+    <itunes:category text="Education"/>
+    <itunes:owner>
+      <itunes:name>Kevin</itunes:name>
+      <itunes:email>kevinshaw223@gmail.com</itunes:email>
+    </itunes:owner>
+
+    <item>
+      <title>MyIELTS Day 01 — 高反射涼爽屋頂與城市降溫（Cool Roofs）</title>
+      <description>MyIELTS 每日練習 Day 01 英文朗讀（包含 Part 1 聽力講座與 Part 2 閱讀文章）。主題：高反射「涼爽屋頂」與城市被動式降溫（Cool Roofs）。</description>
+      <pubDate>Wed, 16 Dec 2026 09:10:46 GMT</pubDate>
+      <guid isPermaLink="false">drive:1bUV2F6AcQCvCYB_C1HQM6Pm3ipPQG-gs</guid>
+      <enclosure url="https://drive.usercontent.google.com/download?id=1bUV2F6AcQCvCYB_C1HQM6Pm3ipPQG-gs&amp;export=download" length="2361645" type="audio/mpeg"/>
+      <itunes:duration>197</itunes:duration>
+      <itunes:explicit>no</itunes:explicit>
+    </item>
+  </channel>
+</rss>
