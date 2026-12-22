@@ -2,7 +2,7 @@ name: Sync MyIELTS RSS Feed
 
 on:
   schedule:
-    - cron: '0 01 * * *' # 每天台灣時間 12:00 自動執行
+    - cron: '0 04 * * *' # 每天台灣時間 12:00 自動執行
   workflow_dispatch:     # 支援手動立即觸發測試
 
 permissions:
